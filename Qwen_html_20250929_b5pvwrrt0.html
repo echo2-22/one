@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互式3D地球</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0c1445, #1a237e, #0d47a1);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 15px 0;
+            color: white;
+            z-index: 10;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(0, 150, 255, 0.7);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        #globe-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 20, 40, 0.7);
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+        }
+        
+        .controls h3 {
+            margin-bottom: 8px;
+            color: #4fc3f7;
+        }
+        
+        .controls ul {
+            padding-left: 20px;
+        }
+        
+        .controls li {
+            margin: 4px 0;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #29b6f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 20, 40, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            max-width: 250px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+        }
+        
+        .info-panel h3 {
+            color: #4fc3f7;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .info-panel p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            color: #29b6f6;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>交互式3D地球</h1>
+        <p class="subtitle">探索我们的星球 - 使用鼠标拖拽旋转地球，滚轮缩放，点击地球查看位置信息</p>
+    </div>
+    
+    <div id="globe-container">
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <p>加载地球数据中...</p>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <h3>操作指南</h3>
+        <ul>
+            <li>🖱️ <span class="highlight">拖拽</span> 旋转地球</li>
+            <li>🖱️ <span class="highlight">滚轮</span> 缩放视图</li>
+            <li>🖱️ <span class="highlight">右键拖拽</span> 平移视角</li>
+            <li>🖱️ <span class="highlight">双击</span> 地球查看位置信息</li>
+        </ul>
+    </div>
+    
+    <div class="info-panel">
+        <h3>地球信息</h3>
+        <p>🌍 <span class="highlight">直径:</span> 12,742 km</p>
+        <p>🌍 <span class="highlight">表面积:</span> 510 百万 km²</p>
+        <p>🌍 <span class="highlight">陆地占比:</span> 29%</p>
+        <p>🌍 <span class="highlight">海洋占比:</span> 71%</p>
+        <p>🌍 <span class="highlight">大气层:</span> 氮气(78%)、氧气(21%)</p>
+    </div>
+
+    <!-- 加载Three.js库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+        // 主场景设置
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('globe-container').appendChild(renderer.domElement);
+        
+        // 移除加载提示
+        document.querySelector('.loading').style.display = 'none';
+        
+        // 添加环境光
+        const ambientLight = new THREE.AmbientLight(0x333333);
+        scene.add(ambientLight);
+        
+        // 添加太阳光（方向光）
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        sunLight.position.set(5, 3, 5);
+        scene.add(sunLight);
+        
+        // 创建地球
+        const earthGeometry = new THREE.SphereGeometry(2, 64, 64);
+        
+        // 加载地球纹理
+        const textureLoader = new THREE.TextureLoader();
+        const earthTexture = textureLoader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
+        const earthBumpMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_normal_2048.jpg');
+        const earthSpecularMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_specular_2048.jpg');
+        
+        const earthMaterial = new THREE.MeshPhongMaterial({
+            map: earthTexture,
+            bumpMap: earthBumpMap,
+            bumpScale: 0.05,
+            specularMap: earthSpecularMap,
+            specular: new THREE.Color(0x333333),
+            shininess: 5
+        });
+        
+        const earth = new THREE.Mesh(earthGeometry, earthMaterial);
+        scene.add(earth);
+        
+        // 创建云层
+        const cloudsGeometry = new THREE.SphereGeometry(2.02, 64, 64);
+        const cloudsTexture = textureLoader.load('https://threejs.org/examples/textures/planets/earth_clouds_2048.png');
+        const cloudsMaterial = new THREE.MeshPhongMaterial({
+            map: cloudsTexture,
+            transparent: true,
+            opacity: 0.8
+        });
+        
+        const clouds = new THREE.Mesh(cloudsGeometry, cloudsMaterial);
+        scene.add(clouds);
+        
+        // 创建星空背景
+        const starGeometry = new THREE.BufferGeometry();
+        const starVertices = [];
+        
+        for (let i = 0; i < 10000; i++) {
+            const x = (Math.random() - 0.5) * 2000;
+            const y = (Math.random() - 0.5) * 2000;
+            const z = (Math.random() - 0.5) * 2000;
+            starVertices.push(x, y, z);
+        }
+        
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+        const starMaterial = new THREE.PointsMaterial({
+            color: 0xffffff,
+            size: 1.2,
+            sizeAttenuation: false
+        });
+        
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+        
+        // 设置相机位置
+        camera.position.z = 5;
+        
+        // 添加轨道控制器
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 2.5;
+        controls.maxDistance = 15;
+        
+        // 处理窗口大小调整
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // 地球自转
+        let earthRotationSpeed = 0.001;
+        
+        // 双击事件处理
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        
+        renderer.domElement.addEventListener('dblclick', (event) => {
+            // 计算鼠标位置
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            
+            // 更新射线
+            raycaster.setFromCamera(mouse, camera);
+            
+            // 检测与地球的交点
+            const intersects = raycaster.intersectObject(earth);
+            
+            if (intersects.length > 0) {
+                const point = intersects[0].point;
+                const radius = earth.geometry.parameters.radius;
+                
+                // 计算经纬度
+                const phi = Math.acos(point.y / radius);
+                const theta = Math.atan2(point.x, point.z);
+                
+                const lat = 90 - (phi * 180 / Math.PI);
+                const lon = theta * 180 / Math.PI;
+                
+                // 显示位置信息
+                alert(`位置信息:\n纬度: ${lat.toFixed(2)}°\n经度: ${lon.toFixed(2)}°`);
+            }
+        });
+        
+        // 动画循环
+        const animate = () => {
+            requestAnimationFrame(animate);
+            
+            // 地球自转
+            earth.rotation.y += earthRotationSpeed;
+            
+            // 云层以不同速度旋转
+            clouds.rotation.y += earthRotationSpeed * 1.1;
+            
+            // 更新控制器
+            controls.update();
+            
+            // 渲染场景
+            renderer.render(scene, camera);
+        };
+        
+        // 开始动画
+        animate();
+    </script>
+</body>
+</html>

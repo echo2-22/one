@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全球旅游景点排名 - 探索世界之美</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部样式 */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: #667eea;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: #667eea;
+        }
+
+        /* 英雄区域 */
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+            color: white;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+
+        /* 搜索和筛选 */
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 0 auto 40px;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 20px;
+            border: 2px solid #e1e1e1;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 排名列表 */
+        .ranking-section {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .ranking-list {
+            display: grid;
+            gap: 25px;
+        }
+
+        .ranking-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ranking-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .rank-number {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            border-radius: 50%;
+            margin: 20px;
+        }
+
+        .place-info {
+            padding: 20px;
+        }
+
+        .place-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .place-location {
+            color: #666;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .place-description {
+            color: #777;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .place-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .place-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin: 20px;
+        }
+
+        /* 底部 */
+        footer {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 0;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+
+            .ranking-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .rank-number {
+                margin: 0 auto;
+            }
+
+            .place-image {
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-input, .search-btn {
+                width: 100%;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-mountain"></i>
+                    <h1>全球景点排名</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">首页</a></li>
+                        <li><a href="#ranking">排名</a></li>
+                        <li><a href="#about">关于我们</a></li>
+                        <li><a href="#contact">联系我们</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h2>探索世界最美景点</h2>
+            <p>发现全球最受欢迎的旅游目的地，获取详细的景点信息和实用旅行建议</p>
+            
+            <!-- 搜索区域 -->
+            <div class="search-section">
+                <form class="search-form" id="searchForm">
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索景点名称或国家...">
+                    <button type="submit" class="search-btn">搜索景点</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 排名区域 -->
+    <section class="ranking-section" id="ranking">
+        <div class="container">
+            <h2 class="section-title">全球景点排名</h2>
+            <div class="ranking-list" id="rankingList">
+                <!-- 排名项目将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-wechat"></i></a>
+                </div>
+                <p>&copy; 2024 全球景点排名. 保留所有权利.</p>
+                <p>联系我们: info@travelrankings.com | 电话: +86 123-4567-8900</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 景点数据
+        const attractions = [
+            {
+                name: "埃菲尔铁塔",
+                location: "法国巴黎",
+                description: "巴黎的标志性建筑，每年吸引数百万游客前来参观，是浪漫与艺术的象征。",
+                rating: 4.8,
+                visitors: "700万+",
+                image: "https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=150&h=150&fit=crop"
+            },
+            {
+                name: "大峡谷国家公园",
+                location: "美国亚利桑那州",
+                description: "世界七大自然奇观之一，壮观的峡谷地貌展现了地球数百万年的地质历史。",
+                rating: 4.9,
+                visitors: "450万+",
+                image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=150&h=150&fit=crop"
+            },
+            {
+                name: "长城",
+                location: "中国北京",
+                description: "世界七大奇迹之一，绵延数千公里的古代防御工程，见证了中华文明的辉煌历史。",
+                rating: 4.7,
+                visitors: "1000万+",
+                image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=150&h=150&fit=crop"
+            },
+            {
+                name: "马丘比丘",
+                location: "秘鲁库斯科",
+                description: "印加帝国的失落之城，坐落在安第斯山脉之巅，神秘而壮观的古代遗址。",
+                rating: 4.8,
+                visitors: "150万+",
+                image: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=150&h=150&fit=crop"
+            },
+            {
+                name: "泰姬陵",
+                location: "印度阿格拉",
+                description: "世界七大奇迹之一，白色大理石建造的爱情纪念碑，被誉为印度明珠。",
+                rating: 4.7,
+                visitors: "700万+",
+                image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=150&h=150&fit=crop"
+            },
+            {
+                name: "圣托里尼岛",
+                location: "希腊",
+                description: "爱琴海上的明珠，蓝白相间的建筑与壮丽的日落景色令人终生难忘。",
+                rating: 4.9,
+                visitors: "200万+",
+                image: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=150&h=150&fit=crop"
+            },
+            {
+                name: "大堡礁",
+                location: "澳大利亚昆士兰",
+                description: "世界上最大的珊瑚礁系统，拥有丰富的海洋生物和令人惊叹的水下景观。",
+                rating: 4.6,
+                visitors: "200万+",
+                image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=150&h=150&fit=crop"
+            },
+            {
+                name: "京都清水寺",
+                location: "日本京都",
+                description: "日本最著名的佛教寺庙之一，悬空的舞台和樱花季节的美景令人陶醉。",
+                rating: 4.7,
+                visitors: "500万+",
+                image: "https://images.unsplash.com/photo-1543857778-c4a1a569e7bd?w=150&h=150&fit=crop"
+            }
+        ];
+
+        // 渲染排名列表
+        function renderRankings(data) {
+            const rankingList = document.getElementById('rankingList');
+            rankingList.innerHTML = '';
+            
+            data.forEach((attraction, index) => {
+                const rankingItem = document.createElement('div');
+                rankingItem.className = 'ranking-item';
+                rankingItem.innerHTML = `
+                    <div class="rank-number">${index + 1}</div>
+                    <div class="place-info">
+                        <h3 class="place-name">${attraction.name}</h3>
+                        <div class="place-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${attraction.location}
+                        </div>
+                        <p class="place-description">${attraction.description}</p>
+                        <div class="place-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-star"></i>
+                                ${attraction.rating}
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-users"></i>
+                                ${attraction.visitors}
+                            </div>
+                        </div>
+                    </div>
+                    <img src="${attraction.image}" alt="${attraction.name}" class="place-image">
+                `;
+                rankingList.appendChild(rankingItem);
+            });
+        }
+
+        // 搜索功能
+        function searchAttractions(query) {
+            const filtered = attractions.filter(attraction => 
+                attraction.name.toLowerCase().includes(query.toLowerCase()) ||
+                attraction.location.toLowerCase().includes(query.toLowerCase())
+            );
+            return filtered.length > 0 ? filtered : attractions;
+        }
+
+        // 事件监听器
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                const results = searchAttractions(query);
+                renderRankings(results);
+            } else {
+                renderRankings(attractions);
+            }
+        });
+
+        // 页面加载时渲染默认排名
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRankings(attractions);
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
